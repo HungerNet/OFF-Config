@@ -8,7 +8,7 @@ import settingdust.mod_sets.util.MinecraftVersion;
 public class ModSetsGameTests {
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void versionAdapterCreatesMinecraftIdentifiers(GameTestHelper helper) {
-        String version = System.getProperty("modsets.gametest.minecraft");
+        String version = System.getProperty("off_config.gametest.minecraft");
         ModSetsGameTestCases.versionAdapterCreatesMinecraftIdentifiers(version, version.equals("1.20.1") ? MinecraftVersion.V1201 : MinecraftVersion.V1211);
         helper.succeed();
     }

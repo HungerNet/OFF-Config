@@ -1,4 +1,4 @@
-name: Publish
+name: GitHub Release
 
 on:
   push:
@@ -6,21 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag
+        description: Existing version tag to release
         required: true
         type: string
-      platform:
-        description: Publish to
-        required: true
-        type: choice
-        default: both
-        options:
-          - modrinth
-          - curseforge
-          - both
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   publish:
@@ -60,46 +51,16 @@ jobs:
           token: ${{ github.token }}
           tag: ${{ steps.release.outputs.tag }}
 
-      - name: Publish release files
-        uses: Xikaro/game-publish@3.5.7
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          rollback: true
-          modrinth-id: "mod-sets"
-          modrinth-token: ${{ (github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'modrinth') && secrets.MODRINTH_TOKEN || '' }}
-          curseforge-id: "890349"
-          curseforge-token: ${{ (github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'curseforge') && secrets.CURSEFORGE_TOKEN || '' }}
-          changelog: ${{ steps.changelog.outputs.changes }}
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: OptiFine for Fabric Config ${{ steps.release.outputs.tag }}
+          body: ${{ steps.changelog.outputs.changes }}
           files: |
-            build/libs/mod-sets-${{ steps.release.outputs.tag }}.jar
-            build/libs/mod-sets-${{ steps.release.outputs.tag }}-sources.jar
-
-          version: ${{ steps.release.outputs.tag }}
-          environment: client | server
-
-          loaders: |
-            forge
-            neoforge
-            fabric
-
-          game-versions: |
-            1.20.1
-            1.21.1
-            ~26.1.0
-            ~26.2.0
-            ~26.3.0
-            ~26.4.0
-
-          game-version-filter: releases
-
-          dependencies: |
-            fabric-language-kotlin
-            kotlin-lang-forge{curseforge:1244682}
-            preloading-tricks
-
-          java: |
-            17
-            21
-            25
+            build/libs/off_config-${{ steps.release.outputs.tag }}.jar
+            build/libs/off_config-${{ steps.release.outputs.tag }}-sources.jar
+          fail_on_unmatched_files: true
 
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'

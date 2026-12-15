@@ -4,6 +4,8 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import settingdust.mod_sets.ModSets;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 public interface LoaderAdapter {
@@ -24,7 +26,17 @@ public interface LoaderAdapter {
     }
 
     default Path getConfigDirectory() {
-        return gameDir().resolve("config").resolve(ModSets.ID);
+        Path configRoot = gameDir().resolve("config");
+        Path configDirectory = configRoot.resolve(ModSets.ID);
+        Path legacyDirectory = configRoot.resolve("mod_sets");
+        if (!Files.exists(configDirectory) && Files.isDirectory(legacyDirectory)) {
+            try {
+                Files.move(legacyDirectory, configDirectory);
+            } catch (IOException exception) {
+                ModSets.LOGGER.warn("Failed to migrate legacy config directory {}", legacyDirectory, exception);
+            }
+        }
+        return configDirectory;
     }
 
     default Path getModsDirectory() {

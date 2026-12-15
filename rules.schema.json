@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/SettingDust/ModSets/raw/main/rules.schema.json",
-  "title": "Mod Sets Rule Set",
+  "$id": "https://github.com/HungerNet/OFF-Config/raw/main/rules.schema.json",
+  "title": "OptiFine for Fabric Config Rule Set",
   "type": "object",
   "required": [
     "text",

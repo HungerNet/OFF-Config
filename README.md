@@ -1,12 +1,12 @@
-# Mod Sets
+# OptiFine for Fabric Config
 
-[![Modrinth Downloads](https://img.shields.io/modrinth/dt/mod-sets?style=for-the-badge&logo=modrinth)](https://modrinth.com/mod/mod-sets) [![Modrinth Version](https://img.shields.io/modrinth/v/mod-sets?style=for-the-badge&logo=modrinth&label=Latest)](https://modrinth.com/mod/mod-sets/versions) [![Modrinth Game Versions](https://img.shields.io/modrinth/game-versions/mod-sets?style=for-the-badge&logo=modrinth)](https://modrinth.com/mod/mod-sets/versions)
-[![](https://cf.way2muchnoise.eu/full_890349_Downloads.svg?badge_style=for_the_badge)](https://www.curseforge.com/minecraft/mc-mods/mod-sets) [![](https://cf.way2muchnoise.eu/versions/890349.svg?badge_style=for_the_badge)](https://www.curseforge.com/minecraft/mc-mods/mod-sets)
-[![GitHub](https://img.shields.io/github/license/SettingDust/ModSets?style=for-the-badge&logo=github)](https://github.com/SettingDust/ModSets) [![GitHub issues](https://img.shields.io/github/issues-raw/SettingDust/ModSets?style=for-the-badge&logo=github)](https://github.com/SettingDust/ModSets/issues)
-[![Discord](https://img.shields.io/discord/1134045695020642334?style=for-the-badge&logo=discord&label=Discord)](https://discord.gg/exzXHb4aQj)
+[![GitHub](https://img.shields.io/github/license/HungerNet/OFF-Config?style=for-the-badge&logo=github)](https://github.com/HungerNet/OFF-Config) [![GitHub issues](https://img.shields.io/github/issues-raw/HungerNet/OFF-Config?style=for-the-badge&logo=github)](https://github.com/HungerNet/OFF-Config/issues)
+<!-- [![Discord](https://img.shields.io/discord/1134045695020642334?style=for-the-badge&logo=discord&label=Discord)](https://discord.gg/) -->
 
 
-Mod Sets lets modpack authors put optional mods on an in-game settings page. For example, a pack can offer one switch for a minimap and its full-screen map. Players choose which mods to load and restart Minecraft to apply their choices. Mod Sets supports Fabric, Forge and NeoForge.
+OptiFine for Fabric Config lets modpack authors put optional mods on an in-game settings page. For example, a pack can offer one switch for a minimap and its full-screen map. Players choose which mods to load and restart Minecraft to apply their choices. It supports Fabric, Forge and NeoForge.
+
+This fork is based on [Mod Sets by SettingDust](https://github.com/SettingDust/ModSets), distributed under Apache License 2.0. Upstream history and required source/template notices are retained.
 
 ## Supported versions
 
@@ -23,24 +23,26 @@ The 26.x adapters allow later 26.x releases to load, starting at 26.1 and exclud
 
 ## Choosing mods in a pack
 
-1. Open the Mod Sets configuration screen. On Fabric, select **Mod Sets** in Mod Menu and open its settings.
+1. Open the OptiFine for Fabric Config screen. On Fabric, select **OptiFine for Fabric Config** in Mod Menu and open its settings.
 2. Open the page for the feature you want to change. Turn a feature on or off, or select one of the alternatives your pack offers.
 3. Open **Changes** to review or undo edits on this page. Save to apply them, or choose **Done** to save pending changes across tabs.
-4. Restart Minecraft. Mod Sets records disabled mod IDs in `config/mod_sets/disabled_mods.json` and skips those mods on the next launch.
+4. Restart Minecraft. OptiFine for Fabric Config records disabled mod IDs in `config/off_config/disabled_mods.json` and skips those mods on the next launch.
+
+When upgrading an existing installation, the old `config/mod_sets/` folder is moved to `config/off_config/` automatically if the new folder does not already exist.
 
 ## Modpack setup
 
-Each JSON file directly inside `config/mod_sets/rules/` creates a settings page. A rule on that page can target a single mod by its mod ID, all the mods in a subfolder of `mods/` by the folder name, or a set you name yourself. A named set takes precedence if its name matches a mod ID or folder name.
+Each JSON file directly inside `config/off_config/rules/` creates a settings page. A rule on that page can target a single mod by its mod ID, all the mods in a subfolder of `mods/` by the folder name, or a set you name yourself. A named set takes precedence if its name matches a mod ID or folder name.
 
 ### FancyMenu (optional)
 
-Use `mod_sets` as the screen identifier to open the first available tab. To open a specific page, use its configuration key: for example, `config/mod_sets/rules/navigation.json` maps to `mod_sets.rules/navigation`. Restart after adding new page files so FancyMenu can register their identifiers.
+Use `off_config` as the screen identifier to open the first available tab. To open a specific page, use its configuration key: for example, `config/off_config/rules/navigation.json` maps to `off_config.rules/navigation`. Restart after adding new page files so FancyMenu can register their identifiers.
 
 FancyMenu 3.9.7 and later can supply a parent screen. Older versions with the Supplier API return to the screen that was active when the page opened.
 
 ### A map switch
 
-Suppose your pack includes Xaero’s Minimap and Xaero’s World Map, and you want players to switch both together. Define a set called `maps` in `config/mod_sets/modsets.json` using the IDs of the installed mods.
+Suppose your pack includes Xaero’s Minimap and Xaero’s World Map, and you want players to switch both together. Define a set called `maps` in `config/off_config/modsets.json` using the IDs of the installed mods.
 
 ```json
 {
@@ -51,7 +53,7 @@ Suppose your pack includes Xaero’s Minimap and Xaero’s World Map, and you wa
 }
 ```
 
-Then create `config/mod_sets/rules/navigation.json`. The page title comes from `text`, and each item in `entries` adds a control or a line of text to that page.
+Then create `config/off_config/rules/navigation.json`. The page title comes from `text`, and each item in `entries` adds a control or a line of text to that page.
 
 ```json
 {
@@ -69,7 +71,7 @@ Then create `config/mod_sets/rules/navigation.json`. The page title comes from `
 
 Players can now turn both mods on or off from the **Navigation** page. For a switch that controls just one mod, put its mod ID directly in `target`.
 
-For a page with compass switches and a choice of block tooltip mods, use [the full navigation example](example_rules.json) as your `config/mod_sets/rules/navigation.json`. It uses the `maps` set defined above. Change the other targets to match the mods in your pack.
+For a page with compass switches and a choice of block tooltip mods, use [the full navigation example](example_rules.json) as your `config/off_config/rules/navigation.json`. It uses the `maps` set defined above. Change the other targets to match the mods in your pack.
 
 ### Rule entries
 
@@ -85,7 +87,7 @@ Each entry has `text` and can include a `description`. Both fields accept plain 
 
 [JSON schema for editors](rules.schema.json)
 
-![Example of a Mod Sets rule page](https://github.com/SettingDust/ModSets/raw/main/img_1.png)
+![Example of an OptiFine for Fabric Config rule page](https://github.com/HungerNet/OFF-Config/raw/main/img_1.png)
 
 ### Editing and distributing a pack
 
@@ -95,8 +97,23 @@ Before distributing the pack, open **Common** and turn off edit mode so players 
 
 ## Upgrading YACL rules
 
-If your rules are in `config/modsets/rules/`, back up that folder and copy its JSON files into `config/mod_sets/rules/`. Compare any files with matching names before copying.
+If your rules are in `config/modsets/rules/`, back up that folder and copy its JSON files into `config/off_config/rules/`. Compare any files with matching names before copying.
 
-When Mod Sets loads a supported legacy rule file from the new folder, it saves the original beside it as `<filename>.bak`, converts the rules and writes the file after validation. It keeps any existing backup.
+When OptiFine for Fabric Config loads a supported legacy rule file from the new folder, it saves the original beside it as `<filename>.bak`, converts the rules and writes the file after validation. It keeps any existing backup.
 
 Inspired by [ThatOrThis](https://github.com/EZForever/ThatOrThis).
+
+## Updating from upstream
+
+The implementation keeps upstream Java package and class names; the fork-specific changes are concentrated in mod metadata, resource IDs, documentation and GitHub workflows. Commit rebranding changes separately from feature work where practical, so future updates are easier to review.
+
+Add the original repository as an upstream remote once, then merge its main branch when you want updates:
+
+```sh
+git remote add upstream https://github.com/SettingDust/ModSets.git
+git fetch upstream
+git switch main
+git merge upstream/main
+```
+
+If upstream changes a file that carries rebranding, resolve the merge by keeping this fork's `off_config` mod ID, display name, logo path, GitHub Release workflow and config-directory migration. Then build and test before pushing the merge to this fork.

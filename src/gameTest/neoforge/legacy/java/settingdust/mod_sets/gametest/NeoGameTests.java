@@ -9,8 +9,8 @@ import settingdust.mod_sets.util.MinecraftVersion;
 import java.io.File;
 import javax.xml.parsers.ParserConfigurationException;
 
-@Mod("mod_sets_gametest")
-@GameTestHolder("mod_sets_gametest")
+@Mod("off_config_gametest")
+@GameTestHolder("off_config_gametest")
 @PrefixGameTestTemplate(false)
 public final class NeoGameTests {
     public NeoGameTests() throws ParserConfigurationException {

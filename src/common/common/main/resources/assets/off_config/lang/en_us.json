@@ -1,0 +1,13 @@
+{
+  "off_config.rules.restart": "Changing any option on this page requires restarting Minecraft.",
+  "off_config.editor.text": "Text",
+  "off_config.editor.description": "Description",
+  "off_config.editor.collapsed": "Collapsed",
+  "off_config.editor.show_mods": "Show mods",
+  "off_config.editor.target": "Target",
+  "off_config.editor.targets": "Targets",
+  "off_config.editor.rule_file": "Rule file",
+  "off_config.editor.rule_file_hint": "This group is generated from a rule definition file.",
+  "off_config.editor.component_hint": "Edit as Component JSON, or enter plain text for a literal component.",
+  "off_config.editor.diagnostic_hint": "This field is diagnostic because no rule edit session is available."
+}

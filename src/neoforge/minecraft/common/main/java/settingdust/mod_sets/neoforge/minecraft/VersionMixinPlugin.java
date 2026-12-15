@@ -19,7 +19,7 @@ public final class VersionMixinPlugin implements IMixinConfigPlugin {
             default -> throw new IllegalStateException("Unsupported NeoForge Minecraft version " + version);
         };
         // Selection has finished iterating the configuration set when Mixin calls getMixins.
-        Mixins.addConfiguration("mod_sets.minecraft." + config + ".mixins.json");
+        Mixins.addConfiguration("off_config.minecraft." + config + ".mixins.json");
         return List.of();
     }
 

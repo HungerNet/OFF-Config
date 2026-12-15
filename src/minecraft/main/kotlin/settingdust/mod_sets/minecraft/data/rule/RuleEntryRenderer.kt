@@ -16,7 +16,7 @@ internal object RuleEntryRenderer {
             is ToggleRuleEntryDefinition -> {
                 if (ModSetsIngameConfig.resolveTarget(target) == null) {
                     val message = Component.translatableWithFallback(
-                        "mod_sets.rule.toggle.missing", "%s: missing target %s", text, target
+                        "off_config.rule.toggle.missing", "%s: missing target %s", text, target
                     )
                     builder.label(scope, message, description)
                 } else {
@@ -29,7 +29,7 @@ internal object RuleEntryRenderer {
                     builder.entry(scope, CyclingRuleEntry(targets, text, description), text, description)
                 } else {
                     val message = Component.translatableWithFallback(
-                        "mod_sets.rule.choice.shared_mods", "%s: targets share mod IDs: %s", text, shared.joinToString()
+                        "off_config.rule.choice.shared_mods", "%s: targets share mod IDs: %s", text, shared.joinToString()
                     )
                     builder.label(scope, message, description)
                 }

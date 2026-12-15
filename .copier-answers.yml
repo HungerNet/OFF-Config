@@ -1,12 +1,12 @@
 # Changes here will be overwritten by Copier
 _commit: 0.1.8-117-g2a45ebf
 _src_path: https://github.com/SettingDust/cloche-template
-author: SettingDust
-description: ModSets
-group: settingdust.mod_sets
+author: iFamished
+description: In-game configuration for optional mods.
+group: hungernet.off_config
 has_service: true
-id: mod_sets
+id: off_config
 language: kotlin
 license: Apache License 2.0
-name: ModSets
-slug: mod-sets
+name: OptiFine for Fabric Config
+slug: off-config
