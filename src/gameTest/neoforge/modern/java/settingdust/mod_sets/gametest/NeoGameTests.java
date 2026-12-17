@@ -8,10 +8,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
 
-@Mod("mod_sets_gametest")
+@Mod("off_config_gametest")
 public final class NeoGameTests {
     public NeoGameTests(IEventBus bus) {
-        DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, "mod_sets_gametest");
+        DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, "off_config_gametest");
         tests.register("version_adapter_creates_minecraft_identifiers", () -> helper -> {
             ModSetsGameTestCases.checkModernVersionAdapter();
             helper.succeed();

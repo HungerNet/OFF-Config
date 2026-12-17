@@ -54,7 +54,7 @@ object RuleCodecGameTests {
     @GameTest(template = "empty")
     @JvmStatic
     fun fancyMenuAliasesAndApiBoundary(helper: GameTestHelper) {
-        val scope = "mod_sets.rules/navigation"
+        val scope = "off_config.rules/navigation"
         val aliases = FancyMenuIntegration.identifiers("example.RuleScreen", listOf(scope, scope))
         if (aliases != mapOf("mod_sets" to "mod_sets", "example.RuleScreen" to "mod_sets", scope to scope)) {
             throw GameTestAssertException("FancyMenu aliases should resolve to the root or exact page")
@@ -145,7 +145,7 @@ object RuleCodecGameTests {
             val encoded = RuleSetDefinition.CODEC.encodeStart(JsonOps.INSTANCE, saved)
                 .getOrThrow { GameTestAssertException("Edited rule set should encode") }
             val text = encoded.asJsonObject.get("text").asJsonObject
-            if (text.get("translate").asString != "mod_sets.test.title") throw GameTestAssertException("Rich Component translate key was not preserved")
+            if (text.get("translate").asString != "off_config.test.title") throw GameTestAssertException("Rich Component translate key was not preserved")
             if (text.get("color").asString != "gold") throw GameTestAssertException("Rich Component color was not preserved")
         } finally {
             Files.deleteIfExists(path)
@@ -293,14 +293,14 @@ object RuleCodecGameTests {
             builder.editableEntries(RuleUiScope.root("entry"), editSession.ruleSet.entries)
             val text = builder.build().firstComponentPopup("entry.entry_0.text")
 
-            text.setAndUpdate("{\"translate\":\"mod_sets.edited.title\",\"color\":\"red\"}")
+            text.setAndUpdate("{\"translate\":\"off_config.edited.title\",\"color\":\"red\"}")
             text.setAndUpdate("{")
 
             val savedJson = JsonParser.parseString(Files.readString(directory.resolve("components.json"))).asJsonObject
             RuleSetDefinition.CODEC.parse(JsonOps.INSTANCE, savedJson)
                 .getOrThrow { GameTestAssertException("Malformed Component input should leave parseable JSON") }
             val savedText = savedJson.getAsJsonArray("entries")[0].asJsonObject.getAsJsonObject("text")
-            if (savedText.get("translate").asString != "mod_sets.edited.title") throw GameTestAssertException("Malformed Component JSON overwrote previous valid translate key")
+            if (savedText.get("translate").asString != "off_config.edited.title") throw GameTestAssertException("Malformed Component JSON overwrote previous valid translate key")
             if (savedText.get("color").asString != "red") throw GameTestAssertException("Malformed Component JSON overwrote previous valid style")
         } finally {
             Files.walk(directory).sorted(Comparator.reverseOrder()).forEach(Files::deleteIfExists)
@@ -856,7 +856,7 @@ object RuleCodecGameTests {
 
     private fun styledRuleSetJson() = JsonObject().apply {
         add("text", JsonObject().apply {
-            addProperty("translate", "mod_sets.test.title")
+            addProperty("translate", "off_config.test.title")
             addProperty("color", "gold")
         })
         addProperty("description", "Description")
@@ -870,7 +870,7 @@ object RuleCodecGameTests {
             add(JsonObject().apply {
                 addProperty("type", "label")
                 add("text", JsonObject().apply {
-                    addProperty("translate", "mod_sets.original.title")
+                    addProperty("translate", "off_config.original.title")
                     addProperty("color", "gold")
                 })
                 add("description", JsonObject().apply {

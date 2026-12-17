@@ -1,0 +1,19 @@
+{
+  "off_config.rules.restart": "更改此页任一选项后，都需要重启游戏才能生效。",
+  "off_config.editor.mode": "规则编辑模式",
+  "off_config.editor.label": "说明 · %s",
+  "off_config.editor.toggle": "开关 · %s",
+  "off_config.editor.choice": "单选 · %s",
+  "off_config.editor.mod_set_group": "模组集合 · %s",
+  "off_config.editor.config_group": "规则分组 · %s",
+  "off_config.editor.text": "文本",
+  "off_config.editor.description": "说明",
+  "off_config.editor.collapsed": "默认折叠",
+  "off_config.editor.show_mods": "显示模组",
+  "off_config.editor.target": "目标",
+  "off_config.editor.targets": "目标列表",
+  "off_config.editor.rule_file": "规则文件",
+  "off_config.editor.rule_file_hint": "此分组由规则定义文件生成。",
+  "off_config.editor.component_hint": "可输入文本组件 JSON，也可直接输入纯文本。",
+  "off_config.editor.diagnostic_hint": "当前没有可用的规则编辑会话，此字段仅供查看。"
+}

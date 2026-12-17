@@ -17,7 +17,7 @@ plugins {
 }
 
 val id = providers.gradleProperty("id").get()
-group = "settingdust.mod_sets"
+group = "hungernet.off_config"
 base { archivesName.set(providers.gradleProperty("archive_name")) }
 
 repositories {
@@ -160,7 +160,7 @@ val mixinExtrasForge = multiversionDependencies.create("mixinextras-forge") {
 // Cloche supplies these exact registered mixin configs both as generated copies and source resources.
 // The same Preloading SPI line is present in both common and Fabric resources.
 tasks.withType<ProcessResources>().configureEach {
-    filesMatching(listOf("mod_sets.minecraft.*.mixins.json",
+    filesMatching(listOf("off_config.minecraft.*.mixins.json",
         "META-INF/services/settingdust.preloading_tricks.api.PreloadingEntrypoint")) {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
@@ -261,7 +261,7 @@ cloche {
         name.set(providers.gradleProperty("name"))
         description.set(providers.gradleProperty("description"))
         license.set("Apache License 2.0")
-        icon.set("assets/$id/icon.png")
+        icon.set("assets/$id/logo.png")
         sources.set(providers.gradleProperty("source"))
         issues.set(providers.gradleProperty("source").map { "$it/issues" })
         author(providers.gradleProperty("author").get())
@@ -491,7 +491,7 @@ cloche {
     // The Forge-family outer bootstrap owns the loader-independent Java API. The business
     // jars compile against it through the native source graph but do not ship a second copy.
     val bootstrapResources = listOf("META-INF/services/settingdust.preloading_tricks.api.PreloadingEntrypoint",
-        "pack.mcmeta", "mod_sets.mixins.json")
+        "pack.mcmeta", "off_config.mixins.json")
     listOf(forgeMinecraft, neoforgeMinecraft211, neoforgeMinecraft261).forEach { member ->
         tasks.named<Jar>(member.jarTaskName) {
             excludeClassesFrom(commonMain.sourceSet)
@@ -580,7 +580,7 @@ cloche {
         val installProbe = if (part != null) null else tasks.register<Copy>(lowerCamelCaseGradleName("install", featureName, "distribution")) {
             from(tasks.named<Jar>("finalJar").flatMap { it.archiveFile })
             into(probeDir.map { it.dir("mods") })
-            rename { "mod-sets.jar" }
+            rename { "off_config.jar" }
         }
         runs {
             client {
@@ -607,14 +607,14 @@ cloche {
             doFirst { gameDir.get().asFile.mkdirs() }
         }
         metadata {
-            name.set("ModSets GameTests")
+            name.set("OptiFine for Fabric Config GameTests")
             entrypoint("fabric-gametest") { value.set("settingdust.mod_sets.gametest.ModSetsGameTests") }
-            dependency { modId.set("mod_sets") }
+            dependency { modId.set("off_config") }
             dependency { modId.set("fabric-gametest-api-v1") }
         }
         test {
             tasks.named<earth.terrarium.cloche.tasks.GenerateFabricModJson>(lowerCamelCaseGradleName("generate", feature, "testModJson")) {
-                modId.set("mod_sets_gametest")
+                modId.set("off_config_gametest")
             }
             sourceSet.java.srcDirs("src/gameTest/common/java", "src/gameTest/fabric/${if (java < 25) "legacy" else "modern"}/java")
             sourceSet.bytecode(java)
@@ -628,8 +628,8 @@ cloche {
                 workingDirectory.set(gameDir)
                 val mods = files(fabricPreloadingDistribution, tasks.named<Jar>("finalJar").flatMap { it.archiveFile })
                 jvmArguments.add(mods.elements.map { "-Dfabric.addMods=${it.joinToString(File.pathSeparator) { entry -> entry.asFile.absolutePath }}" })
-                jvmArguments("-Dmodsets.gametest.minecraft=$mc")
-                if (java == 25) jvmArguments("-Dfabric-api.gametest.filter=mod_sets_gametest:*")
+                jvmArguments("-Doff_config.gametest.minecraft=$mc")
+                if (java == 25) jvmArguments("-Dfabric-api.gametest.filter=off_config_gametest:*")
                 jvmArguments("-Dfabric-api.gametest.report-file=${testDir.get().file("results.xml").asFile.absolutePath}")
             }
         }
@@ -665,7 +665,7 @@ cloche {
             classpath.from(testSources.map { it.compileClasspath })
         }
         configurations.named(lowerCamelCaseGradleName(featureName, "legacyClasspath")) { exclude("org.jetbrains.kotlin") }
-        metadata { name.set("ModSets GameTests"); dependency { modId.set("mod_sets") } }
+        metadata { name.set("OptiFine for Fabric Config GameTests"); dependency { modId.set("off_config") } }
         test {
             sourceSet.java.srcDirs("src/gameTest/common/java", "src/gameTest/forge/java")
             sourceSet.resources.srcDir("src/gameTest/forge/resources")
@@ -692,9 +692,9 @@ cloche {
                 classpath += files(forgeMinecraft.sourceSet.output, forgeBootstrap.sourceSet.output)
             }
             tasks.named<earth.terrarium.cloche.tasks.GenerateForgeModsToml>("generateVersionForge201TestModsToml") {
-                modId.set("mod_sets_gametest")
+                modId.set("off_config_gametest")
                 withToml { withContents {
-                    val entries = (getValue("dependencies") as Map<*, *>)["mod_sets_gametest"] as List<*>
+                    val entries = (getValue("dependencies") as Map<*, *>)["off_config_gametest"] as List<*>
                     @Suppress("UNCHECKED_CAST")
                     entries.filterIsInstance<MutableMap<String, Any?>>().single { it["modId"] == "minecraft" }["versionRange"] = "[1.20.1]"
                 } }
@@ -709,7 +709,7 @@ cloche {
                 )
                 val klfRelease = configurations.detachedConfiguration(kotlinForge.resolve(this@forge, project))
                 val install = tasks.register<Copy>("installForge201GameTestDistribution") {
-                    from(tasks.named<Jar>("finalJar").flatMap { it.archiveFile }) { rename { "mod-sets.jar" } }
+                    from(tasks.named<Jar>("finalJar").flatMap { it.archiveFile }) { rename { "off_config.jar" } }
                     from(fabricPreloadingDistribution)
                     from(klfRelease)
                     from(runtimeMods.incoming.artifactView { componentFilter { id -> id is org.gradle.api.artifacts.component.ModuleComponentIdentifier && (id.group == "me.fzzyhmstrs" && id.module == "fzzy_config" || id.group == "thedarkcolour" && id.module == "kotlinforforge") } }.files)
@@ -717,8 +717,8 @@ cloche {
                 }
                 beforeRun(install.name)
                 beforeRun(srgTests.name)
-                env("MOD_CLASSES", "mod_sets_gametest%%${srgTests.get().archiveFile.get().asFile.absolutePath}")
-                jvmArguments("-Dforge.enabledGameTestNamespaces=mod_sets_gametest")
+                env("MOD_CLASSES", "off_config_gametest%%${srgTests.get().archiveFile.get().asFile.absolutePath}")
+                jvmArguments("-Dforge.enabledGameTestNamespaces=off_config_gametest")
             }
         }
     }
@@ -736,7 +736,7 @@ cloche {
         }
         val testDir = layout.buildDirectory.dir("gametest/neoforge-$mc")
         val sources = "src/gameTest/neoforge/${if (java == 21) "legacy" else "modern"}"
-        metadata { name.set("ModSets GameTests"); dependency { modId.set("mod_sets") } }
+        metadata { name.set("OptiFine for Fabric Config GameTests"); dependency { modId.set("off_config") } }
         test {
             sourceSet.java.srcDirs("src/gameTest/common/java", "$sources/java")
             sourceSet.resources.srcDir("$sources/resources")
@@ -760,9 +760,9 @@ cloche {
                     tasks.named<Jar>(bootstrap.jarTaskName).flatMap { it.archiveFile }))
             }
             tasks.named<earth.terrarium.cloche.tasks.GenerateForgeModsToml>(lowerCamelCaseGradleName("generate", feature, "testModsToml")) {
-                modId.set("mod_sets_gametest")
+                modId.set("off_config_gametest")
                 withToml { withContents {
-                    val entries = (getValue("dependencies") as Map<*, *>)["mod_sets_gametest"] as List<*>
+                    val entries = (getValue("dependencies") as Map<*, *>)["off_config_gametest"] as List<*>
                     entries.filterIsInstance<MutableMap<String, Any?>>().single { it["modId"] == "minecraft" }["versionRange"] = "[$mc]"
                 } }
             }
@@ -771,7 +771,7 @@ cloche {
             test {
                 workingDirectory.set(testDir)
                 val install = tasks.register<Copy>(lowerCamelCaseGradleName("install", feature, "gameTestDistribution")) {
-                    from(tasks.named<Jar>("finalJar").flatMap { it.archiveFile }) { rename { "mod-sets.jar" } }
+                    from(tasks.named<Jar>("finalJar").flatMap { it.archiveFile }) { rename { "off_config.jar" } }
                     if (java == 21) from(configurations.detachedConfiguration(project.dependencies.create("$preloading@jar")))
                     into(testDir.map { it.dir("mods") })
                 }
@@ -779,11 +779,11 @@ cloche {
                 val outputs = sourceSets.named("${feature}Test").get().output
                 val metadataDir = layout.buildDirectory.dir("generated/metadata/$feature/test")
                 val roots = files(outputs.classesDirs, outputs.resourcesDir, metadataDir)
-                env("MOD_CLASSES", roots.files.joinToString(File.pathSeparator) { "mod_sets_gametest%%${it.absolutePath}" })
-                if (java == 21) jvmArguments("-Dneoforge.enabledGameTestNamespaces=mod_sets_gametest")
+                env("MOD_CLASSES", roots.files.joinToString(File.pathSeparator) { "off_config_gametest%%${it.absolutePath}" })
+                if (java == 21) jvmArguments("-Dneoforge.enabledGameTestNamespaces=off_config_gametest")
                 else {
-                    jvmArguments("-Dmodsets.gametest.minecraft=$mc")
-                    args("--tests", "mod_sets_gametest:*", "--report", "results.xml")
+                    jvmArguments("-Doff_config.gametest.minecraft=$mc")
+                    args("--tests", "off_config_gametest:*", "--report", "results.xml")
                 }
             }
         }

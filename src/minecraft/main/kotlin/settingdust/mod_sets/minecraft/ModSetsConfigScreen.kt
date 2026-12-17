@@ -22,7 +22,7 @@ import net.minecraft.network.chat.Component
 abstract class ModSetsConfigScreen(
     private var scope: String,
     private val factory: RuleTabButtonFactory
-) : PopupWidgetScreen(Component.literal("ModSets")), ContextHandler, ContextProvider {
+) : PopupWidgetScreen(Component.literal("OptiFine for Fabric Config")), ContextHandler, ContextProvider {
     private val session = ModSetsConfigSession()
     private lateinit var activePage: FzzyPageAdapter.Page
     private val queries = mutableMapOf<String, String>()
@@ -130,7 +130,7 @@ abstract class ModSetsConfigScreen(
         footer(search, 0)
         footer(FzzyPageAdapter.changes(scope, { width }, page.manager), searchWidth + 4)
         footer(CustomButtonWidget.builder(CommonComponents.GUI_DONE) { onClose() }.size(78, 20).build(), searchWidth + 88)
-        if (restart) footer(restartIcon(Component.translatable("mod_sets.rules.restart").withStyle(ChatFormatting.RED)), 276)
+        if (restart) footer(restartIcon(Component.translatable("off_config.rules.restart").withStyle(ChatFormatting.RED)), 276)
     }
 
     final override fun onClose() {

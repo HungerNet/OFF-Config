@@ -30,7 +30,7 @@ public final class ModSetsGameTestCases {
     }
 
     public static void checkModernVersionAdapter() {
-        String version = System.getProperty("modsets.gametest.minecraft");
+        String version = System.getProperty("off_config.gametest.minecraft");
         var expected = switch (version) {
             case "26.1.2" -> MinecraftVersion.V261;
             case "26.3", "26.4" -> MinecraftVersion.V262;
@@ -45,10 +45,10 @@ public final class ModSetsGameTestCases {
         var adapter = MinecraftVersion.getCurrent();
         check(adapter == expectedAdapter, "Expected adapter " + expectedAdapter + " for " + version + ", got " + adapter);
         checkVersionSelection();
-        var id = CommonIdentifier.of("mod_sets", "tests/adapter");
-        check("mod_sets".equals(id.namespace()) && "tests/adapter".equals(id.path()),
+        var id = CommonIdentifier.of("off_config", "tests/adapter");
+        check("off_config".equals(id.namespace()) && "tests/adapter".equals(id.path()),
             "Identifier factory or Minecraft identifier mixin lost the namespace/path");
-        check(id.equals(CommonIdentifier.parse("mod_sets:tests/adapter")), "Parsing must round-trip");
+        check(id.equals(CommonIdentifier.parse("off_config:tests/adapter")), "Parsing must round-trip");
     }
 
     private static void checkVersionSelection() {

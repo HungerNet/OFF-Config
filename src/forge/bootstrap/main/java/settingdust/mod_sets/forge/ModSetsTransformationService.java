@@ -18,7 +18,7 @@ public class ModSetsTransformationService implements ITransformationService {
     public void onLoad(final IEnvironment env, final Set<String> otherServices) {
         // ModLauncher skips providers that fail construction, but onLoad failures stop launch.
         if (!otherServices.contains("Preloading Tricks")) {
-            throw new IllegalStateException("Mod Sets requires Preloading Tricks. Install Preloading Tricks and restart.");
+            throw new IllegalStateException("OptiFine for Fabric Config requires Preloading Tricks. Install Preloading Tricks and restart.");
         }
         if (!LoaderPredicates.Forge.test()) return;
 
@@ -41,7 +41,7 @@ public class ModSetsTransformationService implements ITransformationService {
 
     @Override
     public String name() {
-        return "Mod Sets dummy";
+        return "OptiFine for Fabric Config dummy";
     }
 
     @Override

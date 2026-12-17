@@ -12,8 +12,8 @@ import settingdust.mod_sets.util.MinecraftVersion;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.File;
 
-@Mod("mod_sets_gametest")
-@GameTestHolder("mod_sets_gametest")
+@Mod("off_config_gametest")
+@GameTestHolder("off_config_gametest")
 @PrefixGameTestTemplate(false)
 public final class ModSetsForgeGameTests {
     public ModSetsForgeGameTests() throws ParserConfigurationException {

@@ -4,7 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public final class ModSets {
-    public static final String ID = "mod_sets";
+    public static final String ID = "off_config";
     public static final Logger LOGGER = LogManager.getLogger();
 
     private ModSets() {}
