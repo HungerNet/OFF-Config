@@ -24,7 +24,7 @@ repositories {
     exclusiveContent {
         // The published aggregate contains the Java-17 API and all loader bootstraps.
         // Its common Gradle variant advertises JVM 25; use the actual distribution, not that variant.
-        forRepository { maven("https://raw.githubusercontent.com/SettingDust/maven/main/repository/") { metadataSources { artifact() } } }
+        forRepository { maven("https://raw.githubusercontent.com/SettingDust/preloading-tricks/maven/") { metadataSources { artifact() } } }
         filter { includeModule("settingdust.preloading_tricks", "PreloadingTricks") }
     }
     maven("https://maven.terraformersmc.com/") { content { includeGroup("com.terraformersmc") } }
@@ -66,7 +66,7 @@ fun ExternalModuleDependency.coordinate() = "$group:$name:$version"
 
 val preloading = multiversionDependencies.create("PreloadingTricks") {
     group = "settingdust.preloading_tricks"
-    version = "3.8.0"
+    version = "4.0.0"
 }.resolve(project).coordinate()
 // Fabric must see the published distribution with its nested libraries intact; its
 // normal mod classpath strips includes. Let Fabric Loader discover this one JAR directly.
@@ -160,7 +160,7 @@ val mixinExtrasForge = multiversionDependencies.create("mixinextras-forge") {
 // Cloche supplies these exact registered mixin configs both as generated copies and source resources.
 // The same Preloading SPI line is present in both common and Fabric resources.
 tasks.withType<ProcessResources>().configureEach {
-    filesMatching(listOf("off_config.minecraft.*.mixins.json", "off_config.neoforge.mixins.json",
+    filesMatching(listOf("off_config.minecraft.*.mixins.json",
         "META-INF/services/settingdust.preloading_tricks.api.PreloadingEntrypoint")) {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
@@ -427,13 +427,12 @@ cloche {
     val neoforgeMinecraftCommon = common("neoforge:minecraft:common") {
         sourceSet.bytecode(21)
         dependsOn(minecraft)
-
-        mixins.from(file("src/neoforge/minecraft/common/main/resources/$id.neoforge.mixins.json"))
     }
 
     val neoforgeMinecraft211 = neoforge("neoforge:minecraft:21.1") {
         val mc = "1.21.1"
         dependsOn(*minecraftSources.forVersion(mc).toTypedArray(), neoforgeMinecraftCommon)
+        mixins.from("src/neoforge/minecraft/21.1/main/$id.neoforge.21_1.mixins.json")
         configurePlatform(mc)
 
         metadata {
@@ -462,6 +461,7 @@ cloche {
     val neoforgeMinecraft261 = neoforge("neoforge:minecraft:26.1") {
         val mc = "26.1.2"
         dependsOn(*minecraftSources.forVersion(mc).toTypedArray(), neoforgeMinecraftCommon)
+        mixins.from("src/neoforge/minecraft/26.1/main/$id.neoforge.26_1.mixins.json")
         configurePlatform(mc)
 
         metadata {
@@ -496,7 +496,12 @@ cloche {
         tasks.named<Jar>(member.jarTaskName) {
             excludeClassesFrom(commonMain.sourceSet)
             exclude(bootstrapResources)
+            if (member is NeoforgeTarget) exclude("$id.minecraft.*.mixins.json", "$id.neoforge.mixins.json")
         }
+    }
+
+    tasks.matching { it.name == "finalSourcesJar" }.configureEach {
+        (this as Jar).from(neoforgeMinecraft211.mixins, neoforgeMinecraft261.mixins)
     }
 
     packaging(dev = true) {
@@ -816,3 +821,20 @@ cloche {
         it.dependsOn.remove(rootCommon)
     }
 }
+
+// Exercise the exact production scanner without resolving a Minecraft runtime.
+val compileSubfolderModsTest by tasks.registering(JavaCompile::class) {
+    source("src/common/common/main/java/settingdust/mod_sets/SubfolderMods.java", "src/standaloneTest/java")
+    classpath = files()
+    destinationDirectory.set(layout.buildDirectory.dir("classes/subfolderModsTest"))
+    options.release.set(17)
+}
+
+val subfolderModsTest by tasks.registering(JavaExec::class) {
+    group = "verification"
+    description = "Check subfolder service discovery and disabled module routing."
+    classpath = files(compileSubfolderModsTest.flatMap { it.destinationDirectory })
+    mainClass.set("settingdust.mod_sets.SubfolderModsTest")
+}
+
+tasks.named("check") { dependsOn(subfolderModsTest) }

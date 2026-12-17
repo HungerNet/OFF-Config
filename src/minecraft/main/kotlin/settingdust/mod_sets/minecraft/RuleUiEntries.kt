@@ -23,6 +23,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.network.chat.Component
+import settingdust.mod_sets.data.ModSetsDisabledMods
 import settingdust.mod_sets.minecraft.util.CommonIdentifier
 import settingdust.mod_sets.minecraft.util.ComponentAdapter
 import settingdust.mod_sets.minecraft.util.MultiLineEditBoxFactory
@@ -298,6 +299,78 @@ internal interface PlayerRule {
     fun applyTo(disabled: MutableSet<String>)
 }
 
+/** Replay explicit clicks, not the derived checkmarks. Fzzy can revert rows in any order. */
+internal class ModSetGroupState {
+    private val entries = mutableListOf<GroupBooleanRuleEntry>()
+    private val edits = linkedMapOf<GroupBooleanRuleEntry, Boolean>()
+    private val disabled = ModSetsDisabledMods.disabledMods().toMutableSet()
+
+    fun register(entry: GroupBooleanRuleEntry) {
+        entries.add(entry)
+    }
+
+    fun enabled(ids: Set<String>) = ids.any { it !in disabled }
+
+    fun reset() = edits.clear()
+
+    fun change(entry: GroupBooleanRuleEntry, value: Boolean?, publishing: Boolean = false) {
+        edits.remove(entry)
+        if (value != null) edits[entry] = value
+        val baseline = ModSetsDisabledMods.disabledMods()
+        disabled.clear()
+        disabled.addAll(baseline)
+        for (row in edits.keys) row.applyTo(disabled)
+        if (disabled == baseline) edits.clear()
+        for (row in entries) {
+            // The clicked field publishes its own change through Fzzy after its siblings sync.
+            if (!publishing || row !== entry) row.trySetQuiet(enabled(row.ruleIds))
+        }
+    }
+
+    fun requested(entry: GroupBooleanRuleEntry) = edits[entry]
+}
+
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+internal class GroupBooleanRuleEntry(
+    target: String,
+    val ruleIds: Set<String>,
+    private val state: ModSetGroupState,
+    text: Component,
+    description: Component?
+) : TickBoxBoolean(state.enabled(ruleIds)), PlayerRule {
+    override val ruleTargets = listOf(target)
+    val requested get() = state.requested(this)
+
+    init {
+        state.register(this)
+        applyText(text, description)
+    }
+
+    override fun setAndUpdate(input: Boolean) {
+        if (input == get()) return
+        state.change(this, input, publishing = true)
+        super.setAndUpdate(input)
+    }
+
+    override fun peekState() = requested != null
+
+    override fun revert() {
+        super.revert()
+        state.change(this, null)
+    }
+
+    override fun refresh() {
+        state.reset()
+        trySetQuiet(ruleIds.any { it !in ModSetsDisabledMods.disabledMods() })
+    }
+
+    fun replay(value: Boolean) = state.change(this, value)
+
+    override fun applyTo(disabled: MutableSet<String>) {
+        if (requested == true) disabled.removeAll(ruleIds) else disabled.addAll(ruleIds)
+    }
+}
+
 internal class BooleanRuleEntry(private val id: String, text: Component, description: Component?) :
     TickBoxBoolean(RuleUiState.targetEnabled(id)), PlayerRule {
     override val ruleTargets = listOf(id)
@@ -326,10 +399,12 @@ internal class CyclingRuleEntry(private val targets: List<String>, text: Compone
     override fun refresh() = set(RuleUiState.selectedTarget(targets) ?: targets.first())
 
     override fun setAndUpdate(input: String) {
-        if (RuleUiState.sharedModIds(targets).isEmpty()) super.setAndUpdate(input)
+        if (RuleUiState.duplicateChoiceIds(targets).isEmpty()) super.setAndUpdate(input)
     }
 
-    override fun applyTo(disabled: MutableSet<String>) = RuleUiState.select(targets, get(), disabled)
+    override fun applyTo(disabled: MutableSet<String>) {
+        RuleUiState.select(targets, get(), disabled)
+    }
 }
 
 private fun stringChecker(suggestions: (() -> List<String>)?, validator: ((String) -> Boolean)?): EntryChecker<String> =

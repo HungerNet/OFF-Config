@@ -25,6 +25,10 @@ public interface LoaderAdapter {
         return getModsDirectory().getParent();
     }
 
+    default String serviceModuleName(Path file) throws java.io.IOException {
+        throw new UnsupportedOperationException("This loader does not support early service JARs");
+    }
+
     default Path getConfigDirectory() {
         Path configRoot = gameDir().resolve("config");
         Path configDirectory = configRoot.resolve(ModSets.ID);

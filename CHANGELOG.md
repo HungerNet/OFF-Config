@@ -1,3 +1,26 @@
+## [2.2.11] - 2026-12-17
+### :sparkles: New Features
+- [`d050dd0`](https://github.com/SettingDust/ModSets/commit/d050dd06ec28475d83d7a43fe225128b4c0ab465) - load early services from mod subfolders *(commit by [@SettingDust](https://github.com/SettingDust))*
+
+### :bug: Bug Fixes
+- [`ea13ec2`](https://github.com/SettingDust/ModSets/commit/ea13ec2c49b83254ca053294ebeb4caeac7d7d33) - sync overlapping mod set toggles *(commit by [@SettingDust](https://github.com/SettingDust))*
+- [`9971777`](https://github.com/SettingDust/ModSets/commit/9971777e414cec58868293faff45292b616bc9a1) - register NeoForge mixins statically *(commit by [@SettingDust](https://github.com/SettingDust))*
+
+
+## [2.2.10] - 2026-12-17
+### :boom: BREAKING CHANGES
+- due to [`b1ca1a1`](https://github.com/SettingDust/ModSets/commit/b1ca1a122ef44c97b0ba2a7ed040d0ce8df515a7) - split Minecraft 26.x screen baselines *(commit by [@SettingDust](https://github.com/SettingDust))*:
+
+  MinecraftVersion.select takes Iterable instead of List.
+
+
+### :bug: Bug Fixes
+- [`a36a548`](https://github.com/SettingDust/ModSets/commit/a36a5487627b8ebe205657961c6960a057a3df4e) - support overlapping choice presets *(commit by [@SettingDust](https://github.com/SettingDust))*
+
+### :recycle: Refactors
+- [`b1ca1a1`](https://github.com/SettingDust/ModSets/commit/b1ca1a122ef44c97b0ba2a7ed040d0ce8df515a7) - split Minecraft 26.x screen baselines *(commit by [@SettingDust](https://github.com/SettingDust))*
+
+
 ## [2.2.9] - 2026-12-15
 ### :sparkles: New Features
 - [`4d41056`](https://github.com/SettingDust/ModSets/commit/4d410560244c9c18a281ed22d577523f70e9d47d) - **ui**: add a dedicated ModSets config screen *(commit by [@SettingDust](https://github.com/SettingDust))*
@@ -361,3 +384,5 @@
 [2.2.7]: https://github.com/SettingDust/ModSets/compare/2.2.6...2.2.7
 [2.2.8]: https://github.com/SettingDust/ModSets/compare/2.2.7...2.2.8
 [2.2.9]: https://github.com/SettingDust/ModSets/compare/2.2.8...2.2.9
+[2.2.10]: https://github.com/SettingDust/ModSets/compare/2.2.9...2.2.10
+[2.2.11]: https://github.com/SettingDust/ModSets/compare/2.2.10...2.2.11

@@ -26,13 +26,34 @@ The 26.x adapters allow later 26.x releases to load, starting at 26.1 and exclud
 1. Open the OptiFine for Fabric Config screen. On Fabric, select **OptiFine for Fabric Config** in Mod Menu and open its settings.
 2. Open the page for the feature you want to change. Turn a feature on or off, or select one of the alternatives your pack offers.
 3. Open **Changes** to review or undo edits on this page. Save to apply them, or choose **Done** to save pending changes across tabs.
-4. Restart Minecraft. OptiFine for Fabric Config records disabled mod IDs in `config/off_config/disabled_mods.json` and skips those mods on the next launch.
+4. Restart Minecraft. OptiFine for Fabric Config records disabled mod IDs and service targets in `config/off_config/disabled_mods.json` and skips them on the next launch.
 
 When upgrading an existing installation, the old `config/mod_sets/` folder is moved to `config/off_config/` automatically if the new folder does not already exist.
+
 
 ## Modpack setup
 
 Each JSON file directly inside `config/off_config/rules/` creates a settings page. A rule on that page can target a single mod by its mod ID, all the mods in a subfolder of `mods/` by the folder name, or a set you name yourself. A named set takes precedence if its name matches a mod ID or folder name.
+
+### Early services in subfolders (Forge and NeoForge)
+
+Mod Sets discovers mod locators, dependency locators and NeoForge mod file readers in JARs directly inside non-hidden subfolders such as `mods/rendering/`. Forge and NeoForge on ModLauncher also support `ITransformationService`. On NeoForge 1.21.1, Preloading Tricks can run `GraphicsBootstrapper` providers before the window opens, even if the JAR declares no other service. No file list is required.
+
+Package ordinary mods inside a service JAR using JarJar. The loader discovers the nested mods from the enabled service JAR, not by loading the outer JAR as an ordinary mod. Disabling the service excludes that source of nested mods.
+
+To disable a service, copy the exact `module:` target from the startup log. Use it as a toggle target or include it alongside mod IDs in `modsets.json`:
+
+```json
+{
+  "rendering": {
+    "mods": ["example", "module:com.example.bootstrap"]
+  }
+}
+```
+
+Turn the switch off, save and restart. Mod Sets skips the whole matching service JAR, not just one provider. Disabling a mod ID alone does not stop its service. If the module name comes from the filename, check the log again after renaming or updating the JAR.
+
+This does not affect JARs directly in `mods/` or services added independently by other loaders. NeoForge 26.x uses native FML discovery; a ModLauncher transformation or graphics bootstrap declaration alone does not qualify a JAR as an early service there.
 
 ### FancyMenu (optional)
 
@@ -79,11 +100,13 @@ For a page with compass switches and a choice of block tooltip mods, use [the fu
 | --- | --- | --- |
 | `label` | A line of explanatory text. | `text` |
 | `toggle` | One switch for a mod or set. | `target` |
-| `choice` | A selector that enables one option and disables the others. | `targets` |
+| `choice` | A selector that enables the selected mods and disables only those exclusive to unselected options. | `targets` |
 | `mod_set_group` | A group of switches for the listed targets. | `targets`, `collapsed`, `showMods` |
 | `config_group` | A collapsible section containing other entries. | `entries`, `collapsed` |
 
-Each entry has `text` and can include a `description`. Both fields accept plain strings or Minecraft text components, such as `{"text": "Navigation", "color": "green"}`. For a `choice`, use options with no mod IDs in common. If both options need the same library, keep it enabled outside the choice.
+Each entry has `text` and can include a `description`. Both fields accept plain strings or Minecraft text components, such as `{"text": "Navigation", "color": "green"}`.
+
+A `choice` can offer `sodium`, `vectors`, and a named set `sodium-vectors` containing both. Selecting the set enables both mods; selecting `sodium` enables only Sodium. Options can share mods, but two options with exactly the same mod IDs cannot be distinguished.
 
 [JSON schema for editors](rules.schema.json)
 
