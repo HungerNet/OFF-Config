@@ -1,91 +1,87 @@
-name: GitHub Release
+name: Versioned Release
 
 on:
   push:
-    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+    branches:
+      - main
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: Existing version tag to release
-        required: true
-        type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: versioned-release
+  cancel-in-progress: false
+
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Select release tag
-        id: release
-        env:
-          TAG: ${{ inputs.release_tag || github.ref_name }}
-        run: |
-          [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected a numeric release tag"; exit 1; }
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+      - name: Checkout Repository
+        uses: actions/checkout@v6
         with:
-          ref: refs/tags/${{ steps.release.outputs.tag }}
           fetch-depth: 0
-      - uses: actions/setup-java@v6
+
+      - name: Install yq
+        run: |
+          curl -fsSL https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 \
+            -o "$RUNNER_TEMP/yq"
+          chmod +x "$RUNNER_TEMP/yq"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Parse version.yaml
+        id: version
+        run: |
+          RUN=$(yq -r '.run' version.yaml)
+          VERSION=$(yq -r '.version' version.yaml)
+
+          [[ "$RUN" == "true" || "$RUN" == "false" ]] || exit 1
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          yq -r '.description' version.yaml > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Check Existing Release
+        id: existing
+        if: steps.version.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $VERSION already exists. Skipping."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Java
+        if: steps.version.outputs.run == 'true' && steps.existing.outputs.exists == 'false'
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 25
 
       - name: Setup Gradle
+        if: steps.version.outputs.run == 'true' && steps.existing.outputs.exists == 'false'
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Execute Gradle build
+      - name: Execute Gradle Build
+        if: steps.version.outputs.run == 'true' && steps.existing.outputs.exists == 'false'
         run: ./gradlew build
 
-      - name: Git Status
-        run: |
-          git status --porcelain
-          ./gradlew printVersion
-
-      - name: Update CHANGELOG
-        id: changelog
-        uses: requarks/changelog-action@v1
-        with:
-          token: ${{ github.token }}
-          tag: ${{ steps.release.outputs.tag }}
-
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        if: steps.version.outputs.run == 'true' && steps.existing.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.release.outputs.tag }}
-          name: OptiFine for Fabric Config ${{ steps.release.outputs.tag }}
-          body: ${{ steps.changelog.outputs.changes }}
+          tag_name: ${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: OptiFine for Fabric Config ${{ steps.version.outputs.version }}
+          body_path: ${{ runner.temp }}/release-notes.md
           files: |
-            build/libs/off_config-${{ steps.release.outputs.tag }}.jar
-            build/libs/off_config-${{ steps.release.outputs.tag }}-sources.jar
+            build/libs/off_config-${{ steps.version.outputs.version }}.jar
+            build/libs/off_config-${{ steps.version.outputs.version }}-sources.jar
           fail_on_unmatched_files: true
-
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push'
-        with:
-          name: release-changelog
-          path: CHANGELOG.md
-          if-no-files-found: error
-          overwrite: true
-
-  changelog:
-    needs: publish
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-changelog
-      - name: Commit CHANGELOG.md
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          branch: main
-          commit_message: 'docs: update CHANGELOG.md for ${{ github.ref_name }} [skip ci]'
-          file_pattern: CHANGELOG.md
