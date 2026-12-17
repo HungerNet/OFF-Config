@@ -70,7 +70,30 @@ jobs:
 
       - name: Execute Gradle Build
         if: steps.version.outputs.run == 'true' && steps.existing.outputs.exists == 'false'
-        run: ./gradlew build
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./gradlew -Pversion="$VERSION" build
+
+      - name: Verify Generated JARs
+        if: steps.version.outputs.run == 'true' && steps.existing.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          echo "=== Generated JARs ==="
+          find build/libs -type f -name "*.jar" -print | sort
+
+          echo "=== Checking release files ==="
+          test -f "build/libs/off_config-${VERSION}.jar" || {
+            echo "::error::Main release JAR not found"
+            exit 1
+          }
+
+          test -f "build/libs/off_config-${VERSION}-sources.jar" || {
+            echo "::error::Sources JAR not found"
+            exit 1
+          }
+
+          echo "Both release JARs found!"
 
       - name: Create GitHub Release
         if: steps.version.outputs.run == 'true' && steps.existing.outputs.exists == 'false'
